@@ -1,0 +1,7 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {axialField,field,MU0,type Parameters} from './physics';
+const p:Parameters={model:'wire',current:5,radius:.15,length:.6,turns:12};
+test('infinite wire: magnitude, right-hand rule, radial falloff',()=>{assert.ok(Math.abs(axialField(p,.1)-1e-5)<1e-14);assert.ok(field(p,[.1,0,0])[2]<0);assert.equal(axialField(p,.2),axialField(p,.1)/2);});
+test('loop: numerical Biot–Savart agrees with axial solution and reverses',()=>{const q={...p,model:'loop' as const,turns:3};for(const x of [0,.1,.4]){const b=field(q,[x,0,0],128);assert.ok(Math.abs(b[0]/axialField(q,x)-1)<1e-10);assert.ok(Math.abs(b[1])+Math.abs(b[2])<1e-15);}assert.equal(axialField({...q,current:-5},0),-axialField(q,0));});
+test('finite solenoid approaches long-solenoid limit',()=>{const q={...p,model:'solenoid' as const,radius:.001,length:1};assert.ok(Math.abs(axialField(q,0)/(MU0*q.turns*q.current/q.length)-1)<.00001);});
+test('discrete windings converge to current-sheet result',()=>{const q={...p,model:'solenoid' as const,turns:24};for(const x of [0,.2,.6])assert.ok(Math.abs(field(q,[x,0,0],96)[0]/axialField(q,x)-1)<.005);});
+test('zero current produces zero field',()=>{for(const model of ['wire','loop','solenoid'] as const){assert.equal(Math.abs(axialField({...p,model,current:0},.1)),0);assert.ok(field({...p,model,current:0},[.1,.1,0]).every(n=>n===0));}});
