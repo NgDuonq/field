@@ -1,9 +1,21 @@
-import {useState, type CSSProperties} from 'react';
-import {Atom, ArrowDownToLine, ArrowLeftRight, BookOpen, CircuitBoard, Magnet, Plus, RotateCcw, Scale, Waves} from 'lucide-react';
+import {Component, Suspense, lazy, useState, type CSSProperties, type ReactNode} from 'react';
+import {Atom, ArrowDownToLine, ArrowLeftRight, BookOpen, Box, CircuitBoard, Compass, Magnet, Plus, RotateCcw, Scale, Waves} from 'lucide-react';
 import {BalanceDiagram} from './BalanceDiagram';
 import {BalanceGraph, type BalancePoint, type GraphAxis} from './BalanceGraph';
+import type {BalanceView} from './BalanceScene';
 import {balanceReadings, counterMassStep, defaultBalance, fieldFromMassChange, type BalanceMode, type BalanceParameters} from './balancePhysics';
 import './currentBalance.css';
+
+const BalanceScene = lazy(() => import('./BalanceScene'));
+
+class BalanceSceneError extends Component<{children: ReactNode; diagram: ReactNode}, {failed: boolean}> {
+  state = {failed: false};
+  static getDerivedStateFromError() {return {failed: true};}
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return <><p className="balance-render-message" role="status">Không thể mở 3D trên thiết bị này. Đang hiển thị sơ đồ 2D.</p>{this.props.diagram}</>;
+  }
+}
 
 const experiments = {
   digital: {
@@ -67,12 +79,15 @@ function downloadPoints(points: BalancePoint[], mode: BalanceMode) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export default function CurrentBalance() {
+export default function CurrentBalance({active}: {active: boolean}) {
   const [mode, setMode] = useState<BalanceMode>('digital');
   const [settings, setSettings] = useState<BalanceParameters>(() => initialParameters('digital'));
   const [powered, setPowered] = useState(true);
   const [tare, setTare] = useState<number | null>(null);
   const [axis, setAxis] = useState<GraphAxis>('current');
+  const [sceneType, setSceneType] = useState<'3d' | '2d'>('3d');
+  const [camera, setCamera] = useState<{view: BalanceView; revision: number}>({view: 'perspective', revision: 0});
+  const [vectors, setVectors] = useState(true);
   const [records, setRecords] = useState<Record<BalanceMode, BalancePoint[]>>({digital: [], spring: [], lever: []});
   const points = records[mode];
   const p = {...settings, current: powered ? settings.current : 0};
@@ -83,6 +98,11 @@ export default function CurrentBalance() {
   const displayMass = Number((rawMass - (tare ?? 0)).toFixed(2));
   const fieldEstimate = result.contact ? fieldFromMassChange((rawMass - zeroCurrentMass) / 1000, p) : null;
   const activeReading = mode === 'digital' ? displayMass : mode === 'spring' ? result.extension * 1000 : result.torque * 1000;
+  const diagram = <BalanceDiagram mode={mode} parameters={p} displayMass={displayMass}/>;
+
+  function selectView(view: BalanceView) {
+    setCamera(previous => ({view, revision: previous.revision + 1}));
+  }
 
   function update<K extends keyof BalanceParameters>(key: K, value: BalanceParameters[K]) {
     setSettings(previous => ({...previous, [key]: value}));
@@ -136,8 +156,29 @@ export default function CurrentBalance() {
             <button className="balance-power" aria-label="Công tắc nguồn điện" aria-pressed={powered}
               onClick={() => setPowered(value => !value)}><span/>{powered ? 'Mạch đóng' : 'Mạch ngắt'}</button>
           </div>
-          <BalanceDiagram mode={mode} parameters={p} displayMass={displayMass}/>
-          <div className="balance-legend"><span>Dây dẫn / I</span><span>Từ trường B</span><span>Lực lên dây</span>{mode === 'digital' && <span>Lực lên nam châm</span>}</div>
+          <div className="balance-view-tools">
+            <div className="balance-view-switch" role="group" aria-label="Chế độ hiển thị">
+              <button aria-pressed={sceneType === '3d'} onClick={() => setSceneType('3d')}><Box size={14}/>3D</button>
+              <button aria-pressed={sceneType === '2d'} onClick={() => setSceneType('2d')}>Sơ đồ 2D</button>
+            </div>
+            {sceneType === '3d' && <div className="balance-camera-tools">
+              <label><Compass size={15} aria-hidden="true"/><select aria-label="Góc nhìn 3D" value={camera.view}
+                onChange={event => selectView(event.target.value as BalanceView)}>
+                <option value="perspective">Phối cảnh</option><option value="front">Nhìn ngang</option><option value="top">Nhìn từ trên</option>
+              </select></label>
+              <button aria-label="Đặt lại góc nhìn" title="Đặt lại góc nhìn" onClick={() => selectView('perspective')}><RotateCcw size={14}/></button>
+              <button aria-pressed={vectors} onClick={() => setVectors(value => !value)}>Vectơ</button>
+            </div>}
+          </div>
+          {sceneType === '3d' && active ? <BalanceSceneError diagram={diagram}>
+            <div className="balance-viewport" role="group" aria-label={`Mô phỏng 3D ${experiment.label}`}>
+              <Suspense fallback={<p className="balance-render-message" role="status">Đang tải mô phỏng 3D…</p>}>
+                <BalanceScene mode={mode} parameters={p} displayMass={displayMass} vectors={vectors} camera={camera}/>
+              </Suspense>
+            </div>
+          </BalanceSceneError> : diagram}
+          {sceneType === '3d' && <p className="balance-orbit-hint">Kéo để xoay. Cuộn chuột hoặc chụm hai ngón để thu phóng.</p>}
+          {(sceneType === '2d' || vectors) && <div className="balance-legend"><span>Dây dẫn / I</span><span>Từ trường B</span><span>Lực lên dây</span>{mode === 'digital' && <span>Lực lên nam châm</span>}{mode === 'lever' && sceneType === '3d' && <span>Trọng lực lên đối trọng</span>}</div>}
           <div className="balance-values" aria-label="Kết quả tức thời">
             <div><span>Lực từ lên dây · Fᵧ</span><strong className="balance-force">{signed(result.force * 1000)} <small>mN</small></strong><small>{direction(result.force)}</small></div>
             {mode === 'digital' && <>
@@ -223,6 +264,7 @@ export default function CurrentBalance() {
             <summary>Giả định và quy ước dấu</summary>
             <p>Lực theo chiều hướng lên mang dấu dương. Ở góc 90°, dòng dương chạy từ P đến Q. Khi đảo dòng hoặc đảo cực nam châm, chiều của lực từ đổi.</p>
             <p>Từ trường được coi là đều trong khe nam châm. L là chiều dài dây nằm trong vùng đó. Cân điện tử có độ chia 0,01 g và mô phỏng dùng g = 9,80 m/s². Đồ thị hiển thị lực tính từ mô hình.</p>
+            <p>Chiều dài mũi tên và chuyển động của dụng cụ được phóng đại để dễ quan sát. Dùng số chỉ để đọc giá trị đo.</p>
             <p>Tài liệu 0304, <i>Thí nghiệm về tương tác từ – Cân dòng điện</i>, tr. 1, 3, 5, 9–10, 19, 23, 26–28.</p>
             <a href="https://openstax.org/books/university-physics-volume-2/pages/11-4-magnetic-force-on-a-current-carrying-conductor" target="_blank" rel="noreferrer">Lực từ lên dây dẫn · OpenStax ↗</a>
           </details>

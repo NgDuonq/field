@@ -18,7 +18,7 @@ function Fieldlab() {
   return <>
     {!balance && <App/>}
     {openedBalance && <div hidden={!balance}>
-      <Suspense fallback={<p role="status" className="balance-loading">Đang tải cân dòng điện…</p>}><CurrentBalance/></Suspense>
+      <Suspense fallback={<p role="status" className="balance-loading">Đang tải cân dòng điện…</p>}><CurrentBalance active={balance}/></Suspense>
     </div>}
   </>;
 }

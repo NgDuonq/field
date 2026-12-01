@@ -16,9 +16,9 @@
   color: var(--balance-muted);
 }
 .balance-topbar nav .active-nav {color: var(--balance-accent)}
-.balance-main {width: min(1200px, 100%); margin: auto; padding: 38px 28px 52px}
-.balance-heading {display: flex; justify-content: space-between; align-items: end; gap: 18px; margin-bottom: 25px}
-.balance-heading h1 {margin: 0; font-size: clamp(30px, 4.2vw, 52px); line-height: 1.05; font-weight: 590; letter-spacing: -.04em}
+.balance-main {width: min(1200px, 100%); margin: auto; padding: 28px 28px 52px}
+.balance-heading {display: flex; justify-content: space-between; align-items: end; gap: 18px; margin-bottom: 18px}
+.balance-heading h1 {margin: 0; font-size: clamp(30px, 4.2vw, 46px); line-height: 1.05; font-weight: 590; letter-spacing: -.04em}
 .balance-heading h1 span {color: var(--balance-accent)}
 .balance-heading p {margin: 12px 0 0; color: #b1c3cd; line-height: 1.55}
 .balance-notes-link {display: flex; align-items: center; gap: 8px; color: var(--balance-accent); white-space: nowrap; padding: 6px 0}
@@ -104,4 +104,53 @@
   .balance-tabs button svg {width: 14px}
   .balance-values>div {padding: 7px; font-size: 11px}
   .balance-results .balance-panel-head label {flex-wrap: wrap; font-size: 11px}
+}
+
+.balance-viewport {
+  position: relative;
+  height: clamp(310px, 43vw, 390px);
+  overflow: hidden;
+  border: 1px solid #29434e;
+  border-radius: 8px;
+  background: radial-gradient(ellipse at 50% 80%, #172b37, #0e1923 78%);
+}
+.balance-viewport canvas {display: block; cursor: grab; touch-action: none}
+.balance-viewport canvas:active {cursor: grabbing}
+.balance-3d-tag {
+  display: block;
+  padding: 3px 6px;
+  border: 1px solid #526a78;
+  border-radius: 5px;
+  background: #101e28ed;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.3;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px #0005;
+  user-select: none;
+}
+.balance-render-message {padding: 14px; color: #c7dedf; margin: 0}
+.balance-viewport .balance-render-message {height: 100%; display: grid; place-items: center; text-align: center}
+.balance-view-tools {display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 7px; margin-bottom: 8px}
+.balance-view-switch, .balance-camera-tools {display: flex; flex-wrap: wrap; align-items: center; gap: 4px}
+.balance-camera-tools label, .balance-view-tools button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 33px;
+  padding: 5px 8px;
+  border: 1px solid var(--balance-border);
+  border-radius: 6px;
+  color: #bdd0da;
+  background: #172631;
+}
+.balance-view-tools button[aria-pressed=true] {background: #20403f; color: #bbf0e2; border-color: #558d87}
+.balance-camera-tools select {background: #172631; color: #c4d7df; border: 0}
+.balance-orbit-hint {margin: 7px 0 0; color: var(--balance-muted); font-size: 11px}
+@media (max-width: 480px) {
+  .balance-viewport {height: 310px}
+  .balance-3d-tag {font-size: 9px; padding: 2px 4px}
+  .balance-camera-tools label>svg {display: none}
+  .balance-view-tools {gap: 5px}
+  .balance-view-tools button, .balance-camera-tools label {padding-inline: 6px}
 }
