@@ -2,6 +2,8 @@
 
 An interactive educational 3D laboratory for the magnetic fields of an infinite straight conductor, circular winding, and finite solenoid. All geometry is procedural; there are no external model or texture downloads.
 
+Live site: [Fieldlab](https://ngduonq.github.io/field/). Pushes to `main` automatically test, build, and deploy to GitHub Pages through `.github/workflows/deploy.yml`.
+
 ## Run locally
 
 Requires Node.js 22.12+ (or a supported newer LTS) and npm.
