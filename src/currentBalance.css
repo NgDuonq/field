@@ -1,0 +1,107 @@
+.balance-page {
+  --balance-accent: #9ae3d6;
+  --balance-muted: #a3b8c5;
+  --balance-border: #2c414d;
+  min-height: 100dvh;
+  background: radial-gradient(ellipse at 38% -15%, #1a323c 0%, #0b121a 51%);
+  color: #e2edf1;
+}
+.balance-topbar nav a {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  white-space: nowrap;
+  color: var(--balance-muted);
+}
+.balance-topbar nav .active-nav {color: var(--balance-accent)}
+.balance-main {width: min(1200px, 100%); margin: auto; padding: 38px 28px 52px}
+.balance-heading {display: flex; justify-content: space-between; align-items: end; gap: 18px; margin-bottom: 25px}
+.balance-heading h1 {margin: 0; font-size: clamp(30px, 4.2vw, 52px); line-height: 1.05; font-weight: 590; letter-spacing: -.04em}
+.balance-heading h1 span {color: var(--balance-accent)}
+.balance-heading p {margin: 12px 0 0; color: #b1c3cd; line-height: 1.55}
+.balance-notes-link {display: flex; align-items: center; gap: 8px; color: var(--balance-accent); white-space: nowrap; padding: 6px 0}
+.balance-tabs {display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px}
+.balance-tabs button, .balance-actions button, .balance-power, .balance-icon-button, .balance-results select {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--balance-border);
+  background: #182732;
+  color: #c4d6df;
+  border-radius: 7px;
+  padding: 8px 11px;
+  min-height: 36px;
+}
+.balance-tabs button {min-height: 43px; padding: 8px 13px; white-space: nowrap}
+.balance-tabs button[aria-pressed=true], .balance-actions button[aria-pressed=true] {background: #20403f; color: #bbf0e2; border-color: #558d87}
+.balance-page button:hover:not(:disabled) {border-color: #73aaa7; color: #effffc}
+.balance-page button:disabled {cursor: default}
+.balance-layout {display: grid; grid-template-columns: minmax(0, 1fr) minmax(245px, 300px); gap: 14px; align-items: start}
+.balance-panel {border-radius: 12px; border: 1px solid var(--balance-border); background: #121e28; min-width: 0}
+.balance-panel-head {display: flex; align-items: center; justify-content: space-between; gap: 9px; margin-bottom: 14px}
+.balance-panel h2 {font-size: 17px; margin: 0; font-weight: 610; letter-spacing: -.025em}
+.balance-stage {padding: 17px}
+.balance-power span {width: 7px; height: 7px; border-radius: 50%; background: #9aadb7}
+.balance-power[aria-pressed=true] {background: #203d39; border-color: #477e74; color: #b4ebd9}
+.balance-power[aria-pressed=true] span {background: #92e3bc; box-shadow: 0 0 9px #92e3bc6b}
+.balance-diagram {display: block; width: 100%; height: auto; border: 1px solid #29434e; border-radius: 8px; background: #0c1720}
+.balance-legend {display: flex; flex-wrap: wrap; gap: 5px 15px; color: var(--balance-muted); margin: 10px 0 13px; font-size: 11px}
+.balance-legend span::before, .balance-plot-key span::before {content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: #ffbd7c}
+.balance-legend span:nth-child(2)::before, .balance-plot-key span:first-child::before {background: #83e5db}
+.balance-legend span:nth-child(3)::before {background: #c9f58b}
+.balance-legend span:nth-child(4)::before {background: #f7a7b7}
+.balance-values {display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 7px}
+.balance-values>div {min-width: 0; padding: 9px 11px; background: #152934; border: 1px solid #2d4853; border-radius: 7px; display: grid; gap: 4px; align-content: start}
+.balance-values span, .balance-values small {color: var(--balance-muted); line-height: 1.35}
+.balance-values strong {font-size: clamp(17px, 2.3vw, 30px); font-variant-numeric: tabular-nums; line-height: 1.1; color: #d8f6ef; font-weight: 580; letter-spacing: -.03em}
+.balance-values strong small {font-size: .55em; font-weight: 530; white-space: nowrap; letter-spacing: 0}
+.balance-values .balance-force {color: #c9f58b}
+.balance-instruction, .balance-warning {margin: 12px 1px 0; line-height: 1.5; color: #b6c9d1}
+.balance-warning {color: #f6bb9d}
+.balance-controls, .balance-results, .balance-theory {padding: 16px}
+.balance-icon-button {padding: 6px 9px}
+.balance-slider {display: block; margin: 12px 0}
+.balance-slider>span {display: flex; justify-content: space-between; align-items: center; gap: 5px; margin: 0 0 4px; color: #b6cbd5}
+.balance-slider strong {white-space: nowrap; color: #d0f2eb; font-variant-numeric: tabular-nums; font-weight: 570; background: #203840; padding: 3px 6px; border-radius: 4px}
+.balance-slider strong small {font-weight: 450; color: #a7c8cf}
+.balance-slider input {display: block; width: 100%; height: 20px; margin: 0; appearance: none; background: transparent; cursor: pointer}
+.balance-slider input::-webkit-slider-runnable-track {height: 4px; border-radius: 3px; background: linear-gradient(to right,#82d7ca var(--balance-fill),#344b57 var(--balance-fill))}
+.balance-slider input::-moz-range-track {height: 4px; border-radius: 3px; background: linear-gradient(to right,#82d7ca var(--balance-fill),#344b57 var(--balance-fill))}
+.balance-slider input::-webkit-slider-thumb {appearance: none; background:#c0f1e7; width: 13px; height: 13px; border-radius: 50%; margin-top: -4.5px}
+.balance-slider input::-moz-range-thumb {background:#c0f1e7; width: 13px; height: 13px; border-radius: 50%; border: 0}
+.balance-slider .balance-range {font-size: 10px; color: #a1b6c1}
+.balance-actions {display: flex; align-items: center; flex-wrap: wrap; gap: 7px}
+.balance-controls-extra {border-top: 1px solid var(--balance-border); margin-top: 14px; padding-top: 2px}
+.balance-results .balance-panel-head label {display: flex; align-items: center; justify-content: end; gap: 7px; color: var(--balance-muted)}
+.balance-results select {padding: 4px 7px; max-width: 100%}
+.balance-chart {display: block; width: 100%; height: auto; background: #101a24; border: 1px solid #253b47; border-radius: 7px}
+.balance-plot-key {display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--balance-muted); font-size: 11px; margin: 8px 0 14px}
+.balance-actions .balance-primary {background: #a0e4d6; color: #112e29; font-weight: 620}
+.balance-actions .balance-primary:hover:not(:disabled) {background: #baf2e6; color: #112e29}
+.balance-log-actions [role=status] {color: var(--balance-muted); margin-left: auto}
+.balance-table-wrap {overflow: auto; max-height: 310px; margin-top: 12px}
+.balance-table-wrap table {width: 100%; border-collapse: collapse; white-space: nowrap; font-size: 12px; font-variant-numeric: tabular-nums}
+.balance-table-wrap th, .balance-table-wrap td {padding: 8px; text-align: right; border-bottom: 1px solid #263d48}
+.balance-table-wrap thead th {position: sticky; top: 0; background: #1b2d39; font-weight: 560}
+.balance-theory p {color: #b4c8d2; line-height: 1.55; margin: 10px 0}
+.balance-theory .balance-equation {font-family: Georgia, serif; color: #c5f0e5; font-size: 18px; margin-block: 9px; padding: 8px; background: #193139; border-radius: 5px}
+.balance-theory summary {color: #abdfd6; cursor: pointer; padding: 7px 0}
+.balance-theory a {color: #acedd9; text-decoration: underline}
+@media(max-width: 790px) {
+  .balance-layout {grid-template-columns: minmax(0, 1fr)}
+  .balance-main {padding-top: 24px}
+  .balance-controls {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 15px}
+  .balance-controls .balance-panel-head, .balance-controls-extra {grid-column: 1 / -1}
+  .balance-controls> .balance-actions {align-self: center}
+}
+@media(max-width: 480px) {
+  .balance-main {padding: 23px 10px 35px}
+  .balance-heading {flex-direction: column; align-items: start; gap: 5px; margin-bottom: 14px}
+  .balance-stage, .balance-controls, .balance-results, .balance-theory {padding: 10px}
+  .balance-tabs button {padding: 7px; gap: 4px; font-size: 12px}
+  .balance-tabs button svg {width: 14px}
+  .balance-values>div {padding: 7px; font-size: 11px}
+  .balance-results .balance-panel-head label {flex-wrap: wrap; font-size: 11px}
+}
