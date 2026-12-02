@@ -1,0 +1,54 @@
+.lorentz-page {background: radial-gradient(ellipse at 42% -18%, #24374d 0%, #0b121a 48%)}
+.lorentz-page .balance-heading h1 span {color:#bba7fc}
+.lorentz-layout {margin-bottom:14px}
+.lorentz-page .balance-stage>.balance-panel-head {flex-wrap:wrap}
+.lorentz-presets button {min-height:32px; padding:5px 8px}
+.lorentz-viewport {background:#0d1823; height:clamp(310px,45vw,425px)}
+.lorentz-diagram {width:100%;height:100%;display:block;object-fit:contain}
+.lorentz-player {display:flex;align-items:center;gap:8px;margin:9px 0}
+.lorentz-play {display:flex;align-items:center;gap:6px;padding:7px 10px;min-height:36px;border-radius:6px;background:#bdaaf9;color:#201944;font-weight:630;white-space:nowrap}
+.lorentz-page .lorentz-play:hover:not(:disabled) {color:#201944;background:#d4c5ff}
+.lorentz-player input {min-width:45px;width:100%;accent-color:#bdaaf9}
+.lorentz-player>span {color:var(--balance-muted);white-space:nowrap;font-size:11px}
+.lorentz-scene-key {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 10px;margin-bottom:8px}
+.lorentz-scene-key label {display:flex;align-items:center;gap:5px;color:var(--balance-muted);font-size:11px;margin-left:auto}
+.lorentz-scene-key input {accent-color:#bdaaf9}
+.lorentz-legend {display:flex;flex-wrap:wrap;gap:5px 14px;font-size:11px;margin:8px 0 10px}
+.lorentz-legend span::before {content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:5px}
+.lorentz-v {color:#ffd178}
+.lorentz-b {color:#53d7ec}
+.lorentz-f {color:#c6f793}
+.lorentz-path {color:#bdacff}
+.lorentz-values strong {font-size:clamp(17px,2.1vw,27px)}
+.lorentz-particle-select {display:flex;align-items:center;justify-content:space-between;gap:10px;color:#b6cbd5}
+.lorentz-particle-select select {background:#182732;border:1px solid var(--balance-border);padding:7px 9px;border-radius:6px;color:#d9e5eb;max-width:100%}
+.lorentz-mass {margin:5px 0 14px;color:#a6bacc;text-align:right;font-variant-numeric:tabular-nums;font-size:11px}
+.lorentz-formula {padding:11px;background:#1b293d;border:1px solid #35425a;border-radius:7px;margin-top:13px}
+.lorentz-formula p,.lorentz-equations {font:18px/1.4 Georgia,serif;color:#ded4ff;margin:0 0 6px}
+.lorentz-formula small {display:block;color:#b6c5d2;line-height:1.45}
+.lorentz-rule {display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.lorentz-rule-copy,.lorentz-quiz,.lorentz-notes {padding:16px}
+.lorentz-rule-copy ol {margin:12px 0;padding-left:20px;list-style:decimal;line-height:1.6;color:#c3d6df}
+.lorentz-rule-copy li {padding-left:2px;margin:6px 0}
+.lorentz-rule-copy li::marker {color:#c6b5ff;font-weight:650}
+.lorentz-rule-copy p,.lorentz-notes p {color:#aebfcb;line-height:1.55;margin:10px 0 0}
+.lorentz-quiz .balance-panel-head span {color:var(--balance-muted);font-size:11px}
+.lorentz-quiz-graphic {display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.lorentz-quiz-graphic span {display:inline-flex;align-items:center;gap:6px;padding:6px 8px;border-radius:6px;border:1px solid #33495a;background:#172632}
+.lorentz-quiz-graphic span b {font-size:23px;line-height:1}
+.lorentz-quiz-charge {color:#dec8ff;font-weight:650;font-size:16px}
+.lorentz-answer {margin:9px 0;color:#b8cbd3;min-height:36px}
+.lorentz-answer strong {color:#e4dafd}
+.lorentz-next {display:flex;align-items:center;gap:6px;padding:6px 0;color:#c8b5ff}
+.lorentz-notes {margin-top:14px}
+.lorentz-notes .lorentz-equations {display:flex;flex-wrap:wrap;gap:7px 12px;color:#ded4ff}
+.lorentz-equations span {background:#1b293d;border-radius:5px;padding:6px 9px}
+.lorentz-notes a {color:#bcdfed;text-decoration:underline;display:inline-block;margin-top:11px}
+@media(max-width:790px) {
+  .lorentz-controls .lorentz-formula {grid-column:1/-1}
+  .lorentz-controls .lorentz-mass {align-self:center;margin:0;text-align:right}
+}
+@media(max-width:600px) {
+  .lorentz-rule {grid-template-columns:1fr}
+  .lorentz-player>span {font-size:10px}
+}

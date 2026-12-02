@@ -1,3 +1,5 @@
+import {defaultLorentz, lorentzExperiment, magneticForce, particleAt} from "./lorentzPhysics";
+
 import {test} from 'node:test';import assert from 'node:assert/strict';import {axialField,field,MU0,type Parameters} from './physics';
 import {defaultBalance,balanceReadings,wireForce,fieldFromMassChange} from './balancePhysics';
 const p:Parameters={model:'wire',current:5,radius:.15,length:.6,turns:12};
@@ -45,4 +47,39 @@ test('lever: reference example balances moments and doubles required mass with c
  assert.ok(Math.abs(r.requiredMass!-.012/9.8)<1e-12);
  assert.equal(balanceReadings({...q,current:4}).requiredMass,r.requiredMass!*2);
  assert.equal(balanceReadings({...q,polarity:1}).requiredMass,null);
+});
+
+test('Lorentz force reverses with charge and vanishes along the magnetic field',()=>{
+ const speed=[2,0,0] as [number,number,number], field=[0,0,-3] as [number,number,number];
+ assert.deepEqual(magneticForce(1,speed,field),[0,6,0]);
+ assert.deepEqual(magneticForce(-1,speed,field),[0,-6,0]);
+ assert.deepEqual(magneticForce(1,[0,0,2],field),[0,0,0]);
+});
+
+test('Lorentz trajectory is analytic and conserves speed over a full orbit',()=>{
+ const experiment=lorentzExperiment(defaultLorentz);
+ assert.equal(experiment.trajectory,'circle');
+ const initial=particleAt(experiment,0), quarter=particleAt(experiment,experiment.period!/4);
+ assert.ok(initial.force[2]>0);
+ assert.ok(Math.abs(quarter.position[0]-experiment.radius!)<1e-14);
+ assert.ok(Math.abs(quarter.position[2]-experiment.radius!)<1e-14);
+ assert.ok(Math.abs(Math.hypot(...quarter.velocity)-experiment.speed)<1e-8);
+ assert.ok(Math.hypot(...particleAt(experiment,experiment.period!).position)<1e-14);
+ assert.equal(lorentzExperiment({...defaultLorentz,speed:4}).period,experiment.period);
+});
+
+test('Lorentz helix advances one pitch per turn, with a straight limit',()=>{
+ const experiment=lorentzExperiment({...defaultLorentz,angle:135,polarity:-1});
+ const afterTurn=particleAt(experiment,experiment.period!);
+ assert.equal(experiment.trajectory,'helix');
+ assert.ok(afterTurn.position[1]>0);
+ assert.ok(Math.abs(afterTurn.position[1]+experiment.parallel*experiment.period!)<1e-14);
+ assert.ok(Math.hypot(afterTurn.position[0],afterTurn.position[2])<1e-14);
+ for(const change of [{charge:0},{field:0},{angle:0},{angle:180}]){
+  const straight=lorentzExperiment({...defaultLorentz,...change});
+  assert.equal(straight.trajectory,'straight');
+  assert.equal(straight.period,null);
+  assert.deepEqual(particleAt(straight,straight.duration).force,[0,0,0]);
+ }
+ assert.equal(lorentzExperiment({...defaultLorentz,speed:0}).trajectory,'stationary');
 });

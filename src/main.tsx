@@ -4,6 +4,7 @@ import App from './App';
 import './style.css';
 
 const CurrentBalance = lazy(() => import('./CurrentBalance'));
+const LorentzLab = lazy(() => import('./LorentzLab'));
 
 function subscribeToNavigation(onChange: () => void) {
   window.addEventListener('hashchange', onChange);
@@ -11,15 +12,18 @@ function subscribeToNavigation(onChange: () => void) {
 }
 
 function Fieldlab() {
-  const balance = useSyncExternalStore(subscribeToNavigation, () => window.location.hash === '#can-dong-dien');
+  const route = useSyncExternalStore(subscribeToNavigation, () => window.location.hash);
+  const balance = route === '#can-dong-dien';
+  const lorentz = route === '#luc-lorentz';
   const [openedBalance, setOpenedBalance] = useState(balance);
   if (balance && !openedBalance) setOpenedBalance(true);
-  useEffect(() => { window.scrollTo(0, 0); }, [balance]);
+  useEffect(() => { window.scrollTo(0, 0); }, [route]);
   return <>
-    {!balance && <App/>}
+    {!balance && !lorentz && <App/>}
     {openedBalance && <div hidden={!balance}>
       <Suspense fallback={<p role="status" className="balance-loading">Đang tải cân dòng điện…</p>}><CurrentBalance active={balance}/></Suspense>
     </div>}
+    {lorentz && <Suspense fallback={<p role="status" className="balance-loading">Đang tải mô phỏng lực Lorentz…</p>}><LorentzLab/></Suspense>}
   </>;
 }
 

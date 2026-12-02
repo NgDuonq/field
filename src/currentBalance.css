@@ -154,3 +154,4 @@
   .balance-view-tools {gap: 5px}
   .balance-view-tools button, .balance-camera-tools label {padding-inline: 6px}
 }
+@media(max-width:540px){.balance-topbar nav{gap:9px}.balance-topbar nav a{font-size:10px}.balance-topbar nav a svg{display:none}}

@@ -6,6 +6,8 @@ Live site: [Fieldlab](https://ngduonq.github.io/field/). Pushes to `main` automa
 
 [Cân dòng điện](https://ngduonq.github.io/field/#can-dong-dien) offers three Vietnamese simulations: a digital scale measuring the reaction on a U-shaped magnet, a wire suspended by two springs, and a lever balance with an adjustable counterweight. Orbit and zoom each 3D model, select a camera preset, or switch to the 2D diagram. Change current, field, wire length, angle and turns, then compare readings, plot the force and export measurements as CSV.
 
+[Lực Lorentz](https://ngduonq.github.io/field/#luc-lorentz) simulates a particle in a uniform magnetic field. Explore circular, helical and straight paths, compare the force, radius and period, and practice finding the force direction with the left-hand rule.
+
 ## Run locally
 
 Requires Node.js 22.12+ (or a supported newer LTS) and npm.

@@ -1,5 +1,6 @@
 import {Component, Suspense, lazy, useState, type CSSProperties, type ReactNode} from 'react';
-import {Atom, ArrowDownToLine, ArrowLeftRight, BookOpen, Box, CircuitBoard, Compass, Magnet, Plus, RotateCcw, Scale, Waves} from 'lucide-react';
+import { ArrowDownToLine, ArrowLeftRight, BookOpen, Box, CircuitBoard, Compass, Magnet, Plus, RotateCcw, Scale, Waves} from 'lucide-react';
+import {LabNav} from './LabNav';
 import {BalanceDiagram} from './BalanceDiagram';
 import {BalanceGraph, type BalancePoint, type GraphAxis} from './BalanceGraph';
 import type {BalanceView} from './BalanceScene';
@@ -123,13 +124,7 @@ export default function CurrentBalance({active}: {active: boolean}) {
   }
 
   return <div className="balance-page" lang="vi">
-    <header className="topbar balance-topbar">
-      <a className="brand" href="#" aria-label="Fieldlab"><span className="brand-icon"><Atom size={24}/></span>fieldlab<span className="brand-dot">.</span></a>
-      <nav aria-label="Khu vực thí nghiệm">
-        <a href="#">3D Explorer</a>
-        <a href="#can-dong-dien" className="active-nav" aria-current="page"><Scale size={15}/>Cân dòng điện</a>
-      </nav>
-    </header>
+    <LabNav page="balance"/>
     <main className="balance-main">
       <div className="balance-heading">
         <div>

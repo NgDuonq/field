@@ -11,3 +11,5 @@
 .balance-loading{padding:2rem;color:#b7e4de}
 @media(max-width:700px){.topbar .balance-entry{font-size:10px}.topbar .balance-entry svg{display:none}}
 @media(max-width:390px){.topbar:not(.balance-topbar) nav{gap:11px}.topbar:not(.balance-topbar) nav button:not(.active-nav){display:none}}
+@media(max-width:540px){.topbar:not(.balance-topbar) nav button:not(.active-nav){display:none}.topbar nav{gap:12px}}
+@media(max-width:420px){.topbar:not(.balance-topbar) nav button.active-nav{display:none}}
