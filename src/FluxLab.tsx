@@ -1,5 +1,5 @@
 import {Component, lazy, Suspense, useEffect, useState, type CSSProperties, type ReactNode} from 'react';
-import {ArrowLeftRight, Circle, Magnet, Pause, Play, RotateCcw, Scan, Square, Waypoints} from 'lucide-react';
+import {ArrowLeftRight, Lightbulb, Circle, Magnet, Pause, Play, RotateCcw, Scan, Square, Waypoints} from 'lucide-react';
 import {LabNav} from './LabNav';
 import {FluxGraph} from './FluxGraph';
 import {defaultFlux, fluxReading, isSplitField, type FluxMode, type FluxSettings} from './fluxPhysics';
@@ -86,6 +86,7 @@ export default function FluxLab(){
     <main className="balance-main">
       <div className="balance-heading">
         <div><h1>Từ thông<span>.</span></h1><p>Quan sát phần từ trường xuyên qua khung dây và đo từ thông theo từng cách bố trí.</p></div>
+        <a className="flux-induction-link" href="#tu-thong-den"><Lightbulb size={17}/>Thắp sáng bóng đèn</a>
       </div>
       <div className="balance-tabs flux-tabs" role="group" aria-label="Chọn mô hình từ thông">
         {modes.map(key=>{

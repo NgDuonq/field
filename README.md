@@ -10,6 +10,8 @@ Live site: [Fieldlab](https://ngduonq.github.io/field/). Pushes to `main` automa
 
 [Từ thông](https://ngduonq.github.io/field/#tu-thong) models five ways to explore magnetic flux: rotating a loop, changing field strength or loop area, moving across a field boundary, and combining two regions with independent fields. Each model includes a 3D view and a live graph.
 
+[Thắp sáng bóng đèn](https://ngduonq.github.io/field/#tu-thong-den) connects changing flux to Faraday induction through a moving magnet, a translating loop, and an AC generator. Compare open and closed circuits and read induced emf, current and lamp power.
+
 ## Run locally
 
 Requires Node.js 22.12+ (or a supported newer LTS) and npm.

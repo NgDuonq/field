@@ -1,3 +1,4 @@
+import {defaultInduction, inductionReading} from './inductionPhysics';
 import {defaultFlux, fluxReading, immersedFraction} from './fluxPhysics';
 import {defaultLorentz, lorentzExperiment, magneticForce, particleAt} from "./lorentzPhysics";
 
@@ -103,4 +104,33 @@ test('flux: partial circular area is a segment, and opposite zones can cancel', 
  const zones=fluxReading('zones',{...p,field:60,outerField:-20,innerRatio:50});
  assert.ok(zones.innerFlux>0 && zones.outerFlux<0);
  assert.ok(Math.abs(zones.single)<1e-14);
+});
+
+test('induction: Faraday derivative and open-circuit voltage agree in all three models', () => {
+ const p=defaultInduction, omega=2*Math.PI*p.frequency, phase=.6, dt=1e-6;
+ for(const mode of ['magnet','boundary','generator'] as const){
+  const point=inductionReading(mode,p,phase,true);
+  const before=inductionReading(mode,p,phase-omega*dt,true);
+  const after=inductionReading(mode,p,phase+omega*dt,true);
+  assert.ok(Math.abs(point.emf+(after.linkage-before.linkage)/(2*dt))<1e-7);
+  assert.ok(point.power>0);
+  const open=inductionReading(mode,{...p,closed:false},phase,true);
+  assert.equal(open.emf,point.emf);
+  assert.equal(open.current,0);
+  assert.equal(open.power,0);
+  assert.equal(inductionReading(mode,p,phase,false).emf,0);
+  assert.equal(inductionReading(mode,{...p,direction:-1},phase,true).emf,-point.emf);
+ }
+});
+
+test('induction: stationary flux, fully immersed loop, and alternating generator', () => {
+ const p=defaultInduction;
+ assert.ok(inductionReading('magnet',p,1,false).linkage>0);
+ assert.equal(inductionReading('boundary',p,Math.PI/2,true).emf,0);
+ assert.equal(inductionReading('boundary',p,3*Math.PI/2,true).linkage,0);
+ const positive=inductionReading('generator',p,Math.PI/2,true);
+ const negative=inductionReading('generator',p,3*Math.PI/2,true);
+ assert.ok(positive.current>0);
+ assert.equal(negative.current,-positive.current);
+ assert.equal(negative.power,positive.power);
 });

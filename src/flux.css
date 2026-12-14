@@ -14,3 +14,5 @@
 @media(max-width:790px){.flux-formula {grid-column:1/-1}}
 @media(max-width:480px){.flux-actions button {font-size:11px}.flux-tabs {gap:5px}.flux-viewport {height:300px}}
 .flux-key .flux-opposite::before {background:#ff9caf}
+.flux-induction-link {display:inline-flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid #7e6345;border-radius:7px;color:#ffe0a7;background:#3b2d22;white-space:nowrap}
+.flux-induction-link:hover {background:#533f2a;color:#ffedc5}

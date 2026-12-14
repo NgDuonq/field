@@ -4,6 +4,7 @@ import App from './App';
 import './style.css';
 
 const CurrentBalance = lazy(() => import('./CurrentBalance'));
+const InductionLab = lazy(() => import('./InductionLab'));
 const FluxLab = lazy(() => import('./FluxLab'));
 const LorentzLab = lazy(() => import('./LorentzLab'));
 
@@ -15,16 +16,18 @@ function subscribeToNavigation(onChange: () => void) {
 function Fieldlab() {
   const route = useSyncExternalStore(subscribeToNavigation, () => window.location.hash);
   const balance = route === '#can-dong-dien';
+  const induction = route === '#tu-thong-den';
   const flux = route === '#tu-thong';
   const lorentz = route === '#luc-lorentz';
   const [openedBalance, setOpenedBalance] = useState(balance);
   if (balance && !openedBalance) setOpenedBalance(true);
   useEffect(() => { window.scrollTo(0, 0); }, [route]);
   return <>
-    {!balance && !lorentz && !flux && <App/>}
+    {!balance && !lorentz && !flux && !induction && <App/>}
     {openedBalance && <div hidden={!balance}>
       <Suspense fallback={<p role="status" className="balance-loading">Đang tải cân dòng điện…</p>}><CurrentBalance active={balance}/></Suspense>
     </div>}
+    {induction && <Suspense fallback={<p role="status" className="balance-loading">Đang tải mô phỏng thắp sáng bóng đèn…</p>}><InductionLab/></Suspense>}
     {flux && <Suspense fallback={<p role="status" className="balance-loading">Đang tải mô phỏng từ thông…</p>}><FluxLab/></Suspense>}
     {lorentz && <Suspense fallback={<p role="status" className="balance-loading">Đang tải mô phỏng lực Lorentz…</p>}><LorentzLab/></Suspense>}
   </>;
