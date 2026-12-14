@@ -1,3 +1,4 @@
+import {defaultFlux, fluxReading, immersedFraction} from './fluxPhysics';
 import {defaultLorentz, lorentzExperiment, magneticForce, particleAt} from "./lorentzPhysics";
 
 import {test} from 'node:test';import assert from 'node:assert/strict';import {axialField,field,MU0,type Parameters} from './physics';
@@ -82,4 +83,24 @@ test('Lorentz helix advances one pitch per turn, with a straight limit',()=>{
   assert.deepEqual(particleAt(straight,straight.duration).force,[0,0,0]);
  }
  assert.equal(lorentzExperiment({...defaultLorentz,speed:0}).trajectory,'stationary');
+});
+
+test('flux: worksheet example, orientation and turn count', () => {
+ const p={...defaultFlux,angle:60,size:Math.sqrt(12),field:50,turns:8};
+ const result=fluxReading('rotate',p);
+ assert.ok(Math.abs(result.single-3e-5)<1e-14);
+ assert.ok(Math.abs(result.linked-2.4e-4)<1e-14);
+ assert.equal(fluxReading('rotate',{...p,angle:90}).single,0);
+ assert.ok(Math.abs(fluxReading('rotate',{...p,angle:120}).single+result.single)<1e-14);
+ assert.equal(fluxReading('rotate',{...p,normal:-1}).single,-result.single);
+});
+
+test('flux: partial circular area is a segment, and opposite zones can cancel', () => {
+ const p={...defaultFlux,shape:'circle' as const};
+ for(const entry of [0,50,100]) assert.equal(immersedFraction('circle',entry),entry/100);
+ assert.ok(Math.abs(immersedFraction('circle',25)-.1955011)<1e-7);
+ assert.equal(fluxReading('entry',{...p,insertion:0}).single,0);
+ const zones=fluxReading('zones',{...p,field:60,outerField:-20,innerRatio:50});
+ assert.ok(zones.innerFlux>0 && zones.outerFlux<0);
+ assert.ok(Math.abs(zones.single)<1e-14);
 });

@@ -8,6 +8,8 @@ Live site: [Fieldlab](https://ngduonq.github.io/field/). Pushes to `main` automa
 
 [Lực Lorentz](https://ngduonq.github.io/field/#luc-lorentz) simulates a particle in a uniform magnetic field. Explore circular, helical and straight paths, compare the force, radius and period, and practice finding the force direction with the left-hand rule.
 
+[Từ thông](https://ngduonq.github.io/field/#tu-thong) models five ways to explore magnetic flux: rotating a loop, changing field strength or loop area, moving across a field boundary, and combining two regions with independent fields. Each model includes a 3D view and a live graph.
+
 ## Run locally
 
 Requires Node.js 22.12+ (or a supported newer LTS) and npm.
