@@ -35,8 +35,11 @@ export interface Pendulum {
   heat: number;
 }
 
+const releaseAngle = .64;
+export const initialPendulumEnergy = 8 * (1 - Math.cos(releaseAngle));
+
 export const releasePendulums = (): Pendulum[] =>
-  eddySamples.map(() => ({angle: .64, velocity: 0, heat: 0}));
+  eddySamples.map(() => ({angle: releaseAngle, velocity: 0, heat: 0}));
 
 export function eddyDrag(pendulum: Pendulum, damping: number, field: number) {
   // Localized braking near the two edges of a finite field. This is a qualitative model.

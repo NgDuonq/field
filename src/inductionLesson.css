@@ -21,3 +21,14 @@
 .lesson-recap small {color:#b5c6cf}
 .lesson-recap a {color:#a9e1d9}
 @media(max-width:790px){.lesson-wide {grid-column:1/-1}}
+.lesson-key {display:flex;flex-wrap:wrap;gap:6px 14px;margin:9px 0;color:#a9c1cc;font-size:11px}
+.lesson-key span::before {display:inline-block;width:7px;height:7px;margin-right:5px;border-radius:50%;background:#65cee8;content:''}
+.lesson-key span:nth-child(2)::before {background:#c6a8ff}
+.lesson-key span:nth-child(3)::before {background:#ebfff9}
+.lesson-play {background:#29485c!important;border-color:#50788a!important;color:#d1f4ff!important}
+.lesson-plot {margin-top:12px}
+.lesson-heat {width:100%;height:7px;accent-color:#ffc080}
+.lesson-heat::-webkit-progress-bar {border-radius:8px;background:#294251}
+.lesson-heat::-webkit-progress-value {border-radius:8px;background:#ffc080}
+.lesson-meter-dial i {transition:transform 90ms ease-out}
+@media(prefers-reduced-motion:reduce){.lesson-meter-dial i {transition:none}}

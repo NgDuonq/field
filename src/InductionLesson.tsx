@@ -1,7 +1,7 @@
 import {Component, lazy, Suspense, useEffect, useRef, useState, type CSSProperties, type ReactNode} from 'react';
-import {Activity, BookOpen, Lightbulb, Magnet, RotateCcw, Zap} from 'lucide-react';
+import {Activity, BookOpen, Lightbulb, Magnet, Pause, Play, RotateCcw, Zap} from 'lucide-react';
 import {LabNav} from './LabNav';
-import {eddySamples, faradayReading, farGap, lenzReading, nearGap, releasePendulums, stepPendulums} from './inductionLessonPhysics';
+import {eddySamples, faradayReading, farGap, initialPendulumEnergy, lenzReading, nearGap, releasePendulums, stepPendulums} from './inductionLessonPhysics';
 import './currentBalance.css';
 import './inductionLesson.css';
 
@@ -68,6 +68,7 @@ function LenzExperiment(){
     <section className="balance-panel balance-stage" aria-label="Thí nghiệm Lenz">
       <div className="balance-panel-head"><h2>Nam châm, cuộn dây và điện kế</h2></div>
       <Stage name="Mô phỏng 3D định luật Lenz"><Scene kind="lenz" gap={gap} north={north} current={current}/></Stage>
+      <p className="lesson-key"><span>Từ trường ngoài</span><span>Từ trường cảm ứng</span><span>Chiều dòng quanh cuộn</span></p>
       <div className="lesson-meter">
         <div className="lesson-meter-dial" role="img" aria-label={`Điện kế ${show(current*1000,'mA')}`}>
           <span>−</span><span>0</span><span>+</span>
@@ -146,26 +147,67 @@ function FaradayExperiment(){
   const [p,set]=useState(preset);
   const [time,setTime]=useState(.25);
   const [answer,setAnswer]=useState<string|null>(null);
+  const [playing,setPlaying]=useState(false);
+  const cursor=useRef(time);
+  const end=p.duration+.25;
+
+  useEffect(()=>{
+    if(!playing) return;
+    let frame=0;
+    let last=performance.now();
+    const advance=(now:number)=>{
+      if(now-last>=28){
+        const step=Math.min((now-last)/1000,.1)*(end+.25)/4.5;
+        last=now;
+        cursor.current=Math.min(end,cursor.current+step);
+        setTime(cursor.current);
+        if(cursor.current===end){setPlaying(false);return;}
+      }
+      frame=requestAnimationFrame(advance);
+    };
+    frame=requestAnimationFrame(advance);
+    return ()=>cancelAnimationFrame(frame);
+  },[end,playing]);
+
+  function seek(next:number){
+    cursor.current=next;
+    setTime(next);
+    setPlaying(false);
+  }
+  function play(){
+    cursor.current=-.25;
+    setTime(-.25);
+    setPlaying(true);
+  }
   const r=faradayReading(p.initial/1000,p.final/1000,p.duration,p.area/1e4,p.turns,p.resistance,p.closed,time);
   function change(next:Partial<Ramp>){
     set(previous=>({...previous,...next}));
-    if(next.duration!==undefined) setTime(next.duration/2);
+    if(next.duration!==undefined) seek(next.duration/2);
   }
   return <div className="balance-layout">
     <section className="balance-panel balance-stage" aria-label="Thí nghiệm Faraday">
-      <div className="balance-panel-head"><h2>Cuộn dây cố định trong từ trường biến thiên</h2></div>
-      <FaradayPlot p={p} time={time}/>
-      <Slider name="Thời điểm quan sát" value={time} min={-.25} max={p.duration+.25} step={.01} unit="s" change={setTime}/>
+      <div className="balance-panel-head">
+        <h2>Cuộn dây trong từ trường biến thiên</h2>
+        <div className="balance-actions">
+          {playing
+            ? <button className="lesson-play" onClick={()=>setPlaying(false)}><Pause size={15}/>Tạm dừng</button>
+            : <button className="lesson-play" onClick={play}><Play size={15}/>Phát từ đầu</button>}
+        </div>
+      </div>
+      <Stage name="Mô phỏng 3D định luật Faraday"><Scene kind="faraday" field={r.field} current={r.current} area={p.area}/></Stage>
+      <p className="lesson-key"><span>Đường sức ngoài</span><span>Từ trường cảm ứng</span><span>Chiều dòng quanh cuộn</span></p>
+      <Slider name="Thời điểm quan sát" value={time} min={-.25} max={end} step={.01} unit="s" change={seek}/>
       <div className="balance-actions lesson-wide">
-        <button onClick={()=>setTime(-.20)}>Trước khi B đổi</button>
-        <button onClick={()=>setTime(p.duration/2)}>Trong lúc B đổi</button>
-        <button onClick={()=>setTime(p.duration+.20)}>Sau khi B đổi</button>
+        <button onClick={()=>seek(-.20)}>Trước khi B đổi</button>
+        <button onClick={()=>seek(p.duration/2)}>Trong lúc B đổi</button>
+        <button onClick={()=>seek(p.duration+.20)}>Sau khi B đổi</button>
       </div>
       <div className="balance-values lesson-readings">
         <div><span>Cảm ứng từ B</span><strong>{show(r.field*1000,'mT')}</strong></div>
         <div><span>Suất điện động ℰ</span><strong>{show(r.emf,'V')}</strong></div>
         <div><span>Dòng I</span><strong>{show(r.current*1000,'mA')}</strong></div>
       </div>
+      <div className="lesson-plot"><FaradayPlot p={p} time={time}/></div>
       <div className="lesson-note">
         <h3>Thử tính nhanh</h3>
         <p>Ở cấu hình mẫu, B tăng đều từ 20 mT lên 80 mT trong 0,5 s. Cuộn có 100 vòng, mỗi vòng 100 cm². Độ lớn suất điện động là bao nhiêu?</p>
@@ -175,7 +217,7 @@ function FaradayExperiment(){
       </div>
     </section>
     <aside className="balance-panel balance-controls lesson-aside" aria-label="Thông số Faraday">
-      <div className="balance-panel-head"><h2>Thông số</h2><button className="balance-icon-button" aria-label="Khôi phục cấu hình mẫu" onClick={()=>{set(preset);setTime(.25);}}><RotateCcw size={16}/></button></div>
+      <div className="balance-panel-head"><h2>Thông số</h2><button className="balance-icon-button" aria-label="Khôi phục cấu hình mẫu" onClick={()=>{set(preset);seek(.25);}}><RotateCcw size={16}/></button></div>
       <Slider name="B ban đầu" value={p.initial} min={-100} max={100} unit="mT" change={initial=>change({initial})}/>
       <Slider name="B cuối" value={p.final} min={-100} max={100} unit="mT" change={final=>change({final})}/>
       <Slider name="Thời gian biến thiên" value={p.duration} min={.1} max={2} step={.05} unit="s" change={duration=>change({duration})}/>
@@ -191,6 +233,7 @@ function FaradayExperiment(){
 function EddyExperiment(){
   const [pendulums,setPendulums]=useState(releasePendulums);
   const [strength,setStrength]=useState(85);
+  const [slow,setSlow]=useState(false);
   const [running,setRunning]=useState(false);
   useEffect(()=>{
     if(!running) return;
@@ -198,13 +241,13 @@ function EddyExperiment(){
     const advance=(now:number)=>{
       if(now-last>=28){
         const dt=Math.min((now-last)/1000,.1);last=now;
-        setPendulums(previous=>stepPendulums(previous,strength/100,dt));
+        setPendulums(previous=>stepPendulums(previous,strength/100,slow?dt*.4:dt));
       }
       frame=requestAnimationFrame(advance);
     };
     frame=requestAnimationFrame(advance);
     return ()=>cancelAnimationFrame(frame);
-  },[running,strength]);
+  },[running,slow,strength]);
   return <div className="balance-layout">
     <section className="balance-panel balance-stage" aria-label="Con lắc Foucault">
       <div className="balance-panel-head">
@@ -212,12 +255,15 @@ function EddyExperiment(){
         <div className="balance-actions">
           <button onClick={()=>setRunning(!running)}>{running?'Tạm dừng':'Thả con lắc'}</button>
           <button onClick={()=>{setPendulums(releasePendulums());setRunning(false);}}>Đặt lại ba tấm</button>
+          <button aria-pressed={slow} onClick={()=>setSlow(!slow)}>Quay chậm</button>
         </div>
       </div>
-      <Stage name="Mô phỏng 3D dòng điện Foucault"><Scene kind="eddy" pendulums={pendulums} field={strength/100}/></Stage>
+      <Stage name="Mô phỏng 3D dòng điện Foucault"><Scene kind="eddy" pendulums={pendulums} field={strength/100} running={running}/></Stage>
       <div className="balance-values lesson-readings">{eddySamples.map((sample,i)=>{
         const state=pendulums[i];
+        const heat=Math.min(100,Math.max(0,100*state.heat/initialPendulumEnergy));
         return <div key={sample.name}><span>{sample.name}</span><strong>{show(Math.abs(state.angle)*180/Math.PI,'°')}</strong>
+          <progress className="lesson-heat" value={heat} max={100} aria-label={`Tỉ lệ cơ năng đã chuyển thành nhiệt của ${sample.name}`}/>
           <small>Nhiệt tích lũy tương đối: {number.format(state.heat)}</small></div>;
       })}</div>
     </section>
@@ -227,7 +273,7 @@ function EddyExperiment(){
       <div className="lesson-note lesson-wide">
         <p>Các tấm được thả từ cùng một góc. Tấm nhôm liền cho dòng xoáy khép kín dễ hơn nên bị hãm mạnh. Rãnh cắt hạn chế vòng dòng lớn. Tấm cách điện gần như không sinh dòng xoáy.</p>
         <p>Năng lượng cơ học chuyển thành nhiệt. Đây là nguyên lý dùng trong phanh điện từ và nung cảm ứng. Lõi ghép lá cách điện giúp giảm tổn hao do dòng xoáy.</p>
-        <p>Mô hình minh họa hãm mạnh gần mép vùng từ. Nhiệt tích lũy hiển thị theo đơn vị tương đối.</p>
+        <p>Các chấm sáng chạy theo chiều dòng xoáy. Thanh màu cam cho biết phần cơ năng ban đầu đã chuyển thành nhiệt trong mô hình.</p>
       </div>
     </aside>
   </div>;
