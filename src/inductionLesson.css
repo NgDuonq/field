@@ -32,3 +32,11 @@
 .lesson-heat::-webkit-progress-value {border-radius:8px;background:#ffc080}
 .lesson-meter-dial i {transition:transform 90ms ease-out}
 @media(prefers-reduced-motion:reduce){.lesson-meter-dial i {transition:none}}
+.lesson-live-meter {padding:8px 10px;border:1px solid #344f60;border-radius:8px;background:#12242f}
+.lesson-live-meter .lesson-meter-current {margin:0 0 0 auto;white-space:nowrap;font-size:15px;font-variant-numeric:tabular-nums}
+.lesson-drag-guide {display:flex;align-items:center;gap:8px;margin:10px 0;color:#c0d4df;line-height:1.4;font-size:12px}
+.lesson-drag-guide svg {color:#ffc887}
+.lesson-meter-current {text-align:right}
+.lesson-meter-current strong {margin-top:0}
+.lesson-meter-current small {display:block;margin-top:3px;font-size:10px;color:#bdcbd5;white-space:normal}
+.lesson-live-meter .lesson-meter-current {flex:0 0 90px}

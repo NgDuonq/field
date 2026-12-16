@@ -1,4 +1,4 @@
-import {faradayReading, lenzReading, releasePendulums, stepPendulums} from './inductionLessonPhysics';
+import {faradayReading, lenzReading, releasePendulums, sampleMagnetDrag, stepPendulums} from './inductionLessonPhysics';
 import {defaultInduction, inductionReading} from './inductionPhysics';
 import {defaultFlux, fluxReading, immersedFraction} from './fluxPhysics';
 import {defaultLorentz, lorentzExperiment, magneticForce, particleAt} from "./lorentzPhysics";
@@ -164,4 +164,18 @@ test('lesson 07: slotted plate heats less and no field gives no eddy braking', (
  const fieldOff=stepPendulums(start,0,3);
  assert.deepEqual(fieldOff[0],fieldOff[1]);
  assert.deepEqual(fieldOff[1],fieldOff[2]);
+});
+
+test('manual magnet drag: faster motion increases deflection, holding and end stops give zero', () => {
+  const start = {gap:.17,time:1000};
+  const slow = sampleMagnetDrag(start,.14,1600);
+  const fast = sampleMagnetDrag(start,.14,1150);
+  const current = (sample:typeof slow) => lenzReading(sample.gap,sample.velocity,true,true).current;
+  assert.ok(current(slow)>0);
+  assert.ok(Math.abs(current(fast)-4*current(slow))<1e-12);
+  assert.ok(current(sampleMagnetDrag(fast,.16,1250))<0);
+  assert.equal(current(sampleMagnetDrag(fast,fast.gap,1450)),0);
+  const bottom=sampleMagnetDrag(fast,0,1500);
+  assert.equal(bottom.gap,.055);
+  assert.equal(current(sampleMagnetDrag(bottom,0,1550)),0);
 });

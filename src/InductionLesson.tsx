@@ -1,5 +1,5 @@
 import {Component, lazy, Suspense, useEffect, useRef, useState, type CSSProperties, type ReactNode} from 'react';
-import {Activity, BookOpen, Lightbulb, Magnet, Pause, Play, RotateCcw, Zap} from 'lucide-react';
+import {Activity, BookOpen, Hand, Lightbulb, Magnet, Pause, Play, RotateCcw, Zap} from 'lucide-react';
 import {LabNav} from './LabNav';
 import {eddySamples, faradayReading, farGap, initialPendulumEnergy, lenzReading, nearGap, releasePendulums, stepPendulums} from './inductionLessonPhysics';
 import './currentBalance.css';
@@ -36,9 +36,12 @@ function LenzExperiment(){
   const [north,setNorth]=useState(true);
   const [closed,setClosed]=useState(true);
   const [speed,setSpeed]=useState(8);
+  const [held,setHeld]=useState(false);
+  const [dragVelocity,setDragVelocity]=useState(0);
+  const [dragPeak,setDragPeak]=useState<number|null>(null);
   const [motion,setMotion]=useState<{gap:number;target:number|null}>({gap:farGap,target:null});
   const {target,gap}=motion;
-  const velocity=target===null?0:Math.sign(target-gap)*speed/100;
+  const velocity=held?dragVelocity:target===null?0:Math.sign(target-gap)*speed/100;
 
   useEffect(()=>{
     if(target===null) return;
@@ -64,18 +67,38 @@ function LenzExperiment(){
   const direction=current>0?'Ngược chiều kim đồng hồ ↺':current<0?'Cùng chiều kim đồng hồ ↻':'Không có dòng';
   const fluxTrend=emf>0?'Đang giảm':emf<0?'Đang tăng':'Không đổi';
   const angle=Math.atan(current/.16)*48;
+  function moveMagnet(nextGap:number, nextVelocity:number){
+    setMotion(previous=>previous.target===null&&previous.gap===nextGap?previous:{gap:nextGap,target:null});
+    setDragVelocity(nextVelocity);
+    if(nextVelocity!==0){
+      const amplitude=Math.abs(lenzReading(nextGap,nextVelocity,north,closed).current);
+      setDragPeak(peak=>Math.max(peak??0,amplitude));
+    }
+  }
+  function grabMagnet(isHeld:boolean){
+    if(isHeld) setDragPeak(0);
+    setHeld(isHeld);
+  }
+
   return <div className="balance-layout">
     <section className="balance-panel balance-stage" aria-label="Thí nghiệm Lenz">
       <div className="balance-panel-head"><h2>Nam châm, cuộn dây và điện kế</h2></div>
-      <Stage name="Mô phỏng 3D định luật Lenz"><Scene kind="lenz" gap={gap} north={north} current={current}/></Stage>
-      <p className="lesson-key"><span>Từ trường ngoài</span><span>Từ trường cảm ứng</span><span>Chiều dòng quanh cuộn</span></p>
-      <div className="lesson-meter">
+      <div className="lesson-meter lesson-live-meter">
         <div className="lesson-meter-dial" role="img" aria-label={`Điện kế ${show(current*1000,'mA')}`}>
           <span>−</span><span>0</span><span>+</span>
           <i style={{transform:`rotate(${angle}deg)`}}/>
         </div>
         <div><span>Điện kế · nhìn từ phía nam châm</span><strong>{direction}</strong></div>
+        <div className="lesson-meter-current">
+          <strong>{show(current*1000,'mA')}</strong>
+          <small>Đỉnh lần kéo: {dragPeak===null?'—':show(dragPeak*1000,'mA')}</small>
+        </div>
       </div>
+      <p className="lesson-drag-guide"><Hand size={16} aria-hidden="true"/>Kéo trực tiếp nam châm lên hoặc xuống. Thử kéo nhanh, kéo chậm rồi giữ yên để quan sát kim.</p>
+      <Stage name="Mô phỏng 3D định luật Lenz">
+        <Scene kind="lenz" gap={gap} north={north} current={current} onMove={moveMagnet} onGrab={grabMagnet}/>
+      </Stage>
+      <p className="lesson-key"><span>Từ trường ngoài</span><span>Từ trường cảm ứng</span><span>Chiều dòng quanh cuộn</span></p>
       <div className="balance-values">
         <div><span>Từ thông móc vòng</span><strong>{show(linkage*1000,'mWb')}</strong><small>{fluxTrend} theo dấu đã chọn</small></div>
         <div><span>Suất điện động ℰ</span><strong>{show(emf,'V')}</strong></div>
@@ -85,14 +108,14 @@ function LenzExperiment(){
     <aside className="balance-panel balance-controls lesson-aside" aria-label="Điều khiển nam châm">
       <div className="balance-panel-head"><h2>Điều khiển</h2></div>
       <div className="balance-actions lesson-wide">
-        <button onClick={()=>setMotion(previous=>({...previous,target:nearGap}))} disabled={gap===nearGap}>Đưa lại gần</button>
-        <button onClick={()=>setMotion(previous=>({...previous,target:farGap}))} disabled={gap===farGap}>Đưa ra xa</button>
+        <button onClick={()=>setMotion(previous=>({...previous,target:nearGap}))} disabled={held||gap===nearGap}>Đưa lại gần</button>
+        <button onClick={()=>setMotion(previous=>({...previous,target:farGap}))} disabled={held||gap===farGap}>Đưa ra xa</button>
         <button onClick={()=>setMotion(previous=>({...previous,target:null}))} disabled={target===null}>Dừng nam châm</button>
       </div>
-      <Slider name="Tốc độ nam châm" value={speed} min={3} max={16} unit="cm/s" change={setSpeed}/>
+      <Slider name="Tốc độ tự động" value={speed} min={3} max={16} unit="cm/s" change={setSpeed}/>
       <div className="balance-actions lesson-wide">
-        <button onClick={()=>{setNorth(!north);setMotion(previous=>({...previous,target:null}));}}>Đổi cực đang hướng vào cuộn · {north?'N':'S'}</button>
-        <button onClick={()=>setClosed(!closed)}>{closed?'Mở mạch':'Đóng mạch'}</button>
+        <button disabled={held} onClick={()=>{setNorth(!north);setMotion(previous=>({...previous,target:null}));}}>Đổi cực đang hướng vào cuộn · {north?'N':'S'}</button>
+        <button disabled={held} onClick={()=>setClosed(!closed)}>{closed?'Mở mạch':'Đóng mạch'}</button>
       </div>
       <div className="lesson-note lesson-wide">
         <h3>Xác định chiều dòng</h3>

@@ -1,6 +1,17 @@
 export const farGap = .205;
 export const nearGap = .055;
 
+export interface MagnetSample {
+  gap: number;
+  time: number;
+}
+
+export function sampleMagnetDrag(previous: MagnetSample, desiredGap: number, time: number) {
+  const gap = Math.min(farGap, Math.max(nearGap, desiredGap));
+  const elapsed = Math.max(.012, (time - previous.time) / 1000);
+  return {gap, time, velocity: (gap - previous.gap) / elapsed};
+}
+
 export function coilLinkage(turns: number, strength: number, gap: number) {
   const radiusSquared = .08 ** 2;
   const geometry = ((radiusSquared + nearGap ** 2) / (radiusSquared + gap ** 2)) ** 1.5;

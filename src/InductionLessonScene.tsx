@@ -1,8 +1,9 @@
 import {useEffect, useMemo, useRef} from 'react';
-import {Canvas, useFrame, useThree} from '@react-three/fiber';
+import {Canvas, useFrame, useThree, type ThreeEvent} from '@react-three/fiber';
 import {Html, Line, OrbitControls, RoundedBox} from '@react-three/drei';
-import {eddyDrag, eddySamples, farGap, nearGap, type Pendulum} from './inductionLessonPhysics';
-import {Mesh} from 'three';
+import {eddyDrag, eddySamples, farGap, nearGap, sampleMagnetDrag, type MagnetSample, type Pendulum} from './inductionLessonPhysics';
+import {Vector3, type Mesh} from 'three';
+import type {OrbitControls as OrbitController} from 'three-stdlib';
 import type {Vec} from './physics';
 
 const copper='#ffbc83', blue='#65cee8', violet='#c6a8ff';
@@ -74,8 +75,121 @@ function Circulation({radius,y,sign,color,count=6}: {
   </mesh>)}</>;
 }
 
-function Lenz({gap,north,current}: {gap:number;north:boolean;current:number}){
-  const y=.65+(gap-nearGap)/(farGap-nearGap)*1.37;
+const magnetTravel = 1.37;
+
+type LenzProps = {
+  gap:number;
+  north:boolean;
+  current:number;
+  onMove:(gap:number,velocity:number)=>void;
+  onGrab:(held:boolean)=>void;
+};
+
+function DraggableMagnet({gap,north,onMove,onGrab}: Omit<LenzProps,'current'>){
+  const y=.65+(gap-nearGap)/(farGap-nearGap)*magnetTravel;
+  const {camera,gl,size,controls}=useThree();
+  const orbit=controls as OrbitController | null;
+  const drag=useRef<{
+    id:number;
+    startY:number;
+    startGap:number;
+    metresPerPixel:number;
+    previous:MagnetSample;
+  }|null>(null);
+  const idle=useRef<number|undefined>(undefined);
+  const endDrag=useRef<(() => void)|null>(null);
+  const canvas=gl.domElement;
+
+  useEffect(()=>()=>{
+    endDrag.current?.();
+    window.clearTimeout(idle.current);
+    if(orbit) orbit.enabled=true;
+    canvas.style.cursor='';
+  },[canvas,orbit]);
+
+  function start(event:ThreeEvent<PointerEvent>){
+    if(event.button!==0||drag.current) return;
+    event.stopPropagation();
+    if(orbit) orbit.enabled=false;
+    const pointer=event.target as HTMLElement;
+    const nativeTarget=event.nativeEvent.target as HTMLElement;
+    pointer.setPointerCapture(event.pointerId);
+    const low=new Vector3(0,y,0).project(camera);
+    const high=new Vector3(0,y+magnetTravel,0).project(camera);
+    const travelPixels=Math.max(72, Math.abs(high.y-low.y)*size.height/2);
+    drag.current={
+      id:event.pointerId,
+      startY:event.clientY,
+      startGap:gap,
+      metresPerPixel:(farGap-nearGap)/travelPixels,
+      previous:{gap,time:event.timeStamp},
+    };
+    function stop(){
+      if(!drag.current) return;
+      const finalGap=drag.current.previous.gap;
+      drag.current=null;
+      endDrag.current=null;
+      window.clearTimeout(idle.current);
+      window.removeEventListener('blur',stop);
+      window.removeEventListener('pointercancel',stopOnPointer,true);
+      window.removeEventListener('lostpointercapture',stopOnPointer,true);
+      if(orbit) orbit.enabled=true;
+      if(nativeTarget.hasPointerCapture(event.pointerId)&&pointer.hasPointerCapture(event.pointerId)){
+        pointer.releasePointerCapture(event.pointerId);
+      }
+      canvas.style.cursor='';
+      onMove(finalGap,0);
+      onGrab(false);
+    }
+    function stopOnPointer(nativeEvent:PointerEvent){
+      if(nativeEvent.pointerId===event.pointerId) stop();
+    }
+    endDrag.current=stop;
+    window.addEventListener('blur',stop);
+    window.addEventListener('pointercancel',stopOnPointer,true);
+    window.addEventListener('lostpointercapture',stopOnPointer,true);
+    canvas.style.cursor='grabbing';
+    onGrab(true);
+    onMove(gap,0);
+  }
+
+  function move(event:ThreeEvent<PointerEvent>){
+    const active=drag.current;
+    if(!active||event.pointerId!==active.id) return;
+    event.stopPropagation();
+    const desiredGap=active.startGap-(event.clientY-active.startY)*active.metresPerPixel;
+    const next=sampleMagnetDrag(active.previous,desiredGap,event.timeStamp);
+    active.previous=next;
+    onMove(next.gap,next.velocity);
+    window.clearTimeout(idle.current);
+    idle.current=window.setTimeout(()=>{
+      if(!drag.current) return;
+      drag.current.previous={gap:next.gap,time:performance.now()};
+      onMove(next.gap,0);
+    },110);
+  }
+
+  function finish(event:ThreeEvent<PointerEvent>){
+    if(!drag.current||event.pointerId!==drag.current.id) return;
+    event.stopPropagation();
+    endDrag.current?.();
+  }
+
+  return <group position={[0,y,0]} onPointerDown={start} onPointerMove={move}
+    onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish}
+    onPointerOver={()=>{if(!drag.current) canvas.style.cursor='ns-resize';}}
+    onPointerOut={()=>{if(!drag.current) canvas.style.cursor='';}}>
+    <mesh position={[0,.42,0]}>
+      <boxGeometry args={[.94,.96,.61]}/><meshBasicMaterial visible={false}/>
+    </mesh>
+    <Block at={[0,.21,0]} size={[.43,.42,.52]} color={north?'#b9525a':'#427db3'}/>
+    <Block at={[0,.63,0]} size={[.43,.42,.52]} color={north?'#427db3':'#b9525a'}/>
+    <Tag at={[0,.18,.36]}>{north?'N':'S'}</Tag>
+    <Tag at={[0,.64,.36]}>{north?'S':'N'}</Tag>
+  </group>;
+}
+
+function Lenz({gap,north,current,onMove,onGrab}: LenzProps){
   const sign=Math.sign(current);
   return <>
     <Block at={[0,-.70,0]} size={[4.8,.12,3.3]} color="#263b4b"/>
@@ -84,10 +198,7 @@ function Lenz({gap,north,current}: {gap:number;north:boolean;current:number}){
       <Ring key={height} radius={.77} y={height} color={copper}/>)}
     <Circulation radius={.91} y={.20} color="#ebfff9" sign={sign}/>
     <Ring radius={.91} y={.20} color={sign?'#b2fff5':'#a38565'} sign={sign}/>
-    <Block at={[0,y+ .21,0]} size={[.43,.42,.52]} color={north?'#b9525a':'#427db3'}/>
-    <Block at={[0,y+ .63,0]} size={[.43,.42,.52]} color={north?'#427db3':'#b9525a'}/>
-    <Tag at={[0,y+.18,.36]}>{north?'N':'S'}</Tag>
-    <Tag at={[0,y+.64,.36]}>{north?'S':'N'}</Tag>
+    <DraggableMagnet gap={gap} north={north} onMove={onMove} onGrab={onGrab}/>
     <Arrow at={[-1.27,.33,0]} sign={north?-1:1} color={blue} label="B ngoài"/>
     <Arrow at={[1.21,.33,0]} sign={sign} color={violet} label="B cảm ứng"/>
     <Line points={[[.75,-.32,.29],[1.28,-.44,1.06],[2.01,-.44,1.06]]} color={copper} lineWidth={3}/>
@@ -168,7 +279,7 @@ function Faraday({field,current,area}: {field:number;current:number;area:number}
 }
 
 export default function LessonScene(props:
-  {kind:'lenz';gap:number;north:boolean;current:number} |
+  ({kind:'lenz'} & LenzProps) |
   {kind:'eddy';pendulums:Pendulum[];field:number;running:boolean} |
   {kind:'faraday';field:number;current:number;area:number}
 ){
