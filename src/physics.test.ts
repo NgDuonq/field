@@ -1,3 +1,4 @@
+import {faradayReading, lenzReading, releasePendulums, stepPendulums} from './inductionLessonPhysics';
 import {defaultInduction, inductionReading} from './inductionPhysics';
 import {defaultFlux, fluxReading, immersedFraction} from './fluxPhysics';
 import {defaultLorentz, lorentzExperiment, magneticForce, particleAt} from "./lorentzPhysics";
@@ -133,4 +134,34 @@ test('induction: stationary flux, fully immersed loop, and alternating generator
  assert.ok(positive.current>0);
  assert.equal(negative.current,-positive.current);
  assert.equal(negative.power,positive.power);
+});
+
+test('lesson 07: swapping a pole or reversing motion flips Lenz current', () => {
+ const approach=lenzReading(.13,-.08,true,true);
+ assert.ok(approach.current>0);
+ assert.equal(lenzReading(.13,.08,true,true).current,-approach.current);
+ assert.equal(lenzReading(.13,-.08,false,true).current,-approach.current);
+ const open=lenzReading(.13,-.08,true,false);
+ assert.equal(open.current,0);
+ assert.equal(open.emf,approach.emf);
+});
+
+test('lesson 07: the ramp induces emf only while flux is changing', () => {
+ const at=(time:number,closed=true)=>faradayReading(.02,.08,.5,.01,100,10,closed,time);
+ assert.equal(at(-.1).emf,0);
+ assert.equal(at(.25).emf,-.12);
+ assert.equal(at(.25,false).current,0);
+ assert.equal(at(.6).emf,0);
+ assert.equal(at(.6).field,.08);
+});
+
+test('lesson 07: slotted plate heats less and no field gives no eddy braking', () => {
+ const start=releasePendulums();
+ const after=stepPendulums(start,1,3);
+ assert.ok(after[0].heat>after[1].heat);
+ assert.ok(after[1].heat>after[2].heat);
+ assert.equal(after[2].heat,0);
+ const fieldOff=stepPendulums(start,0,3);
+ assert.deepEqual(fieldOff[0],fieldOff[1]);
+ assert.deepEqual(fieldOff[1],fieldOff[2]);
 });

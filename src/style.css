@@ -14,3 +14,4 @@
 @media(max-width:540px){.topbar:not(.balance-topbar) nav button:not(.active-nav){display:none}.topbar nav{gap:12px}}
 @media(max-width:420px){.topbar:not(.balance-topbar) nav button.active-nav{display:none}}
 @media(max-width:375px){.topbar:not(.balance-topbar){gap:9px;padding-inline:10px}.topbar:not(.balance-topbar) nav{gap:8px}}
+@media(max-width:470px){.topbar:not(.balance-topbar) nav a[href="#cam-ung-dien-tu"]{display:none}}

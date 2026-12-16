@@ -1,3 +1,5 @@
+import {coilLinkage} from './inductionLessonPhysics';
+
 export type InductionMode = 'magnet' | 'boundary' | 'generator';
 export interface InductionSettings {
   strength: number; // T
@@ -12,7 +14,6 @@ export const defaultInduction: InductionSettings = {
   strength: .22, turns: 160, frequency: .65, resistance: 12, closed: true, direction: 1,
 };
 
-const area = Math.PI * .08 ** 2;
 const squareArea = .16 ** 2;
 export const magnetGap = (phase: number) => .13 + .075 * Math.cos(phase);
 export const overlap = (phase: number) => Math.max(0, Math.min(1, .5 + .76 * Math.sin(phase)));
@@ -27,8 +28,7 @@ export function inductionReading(mode: InductionMode, p: InductionSettings, phas
     const z = magnetGap(phase);
     // On-axis ideal dipole coupled to a circular loop; strength is the average B at closest approach.
     const radius2 = .08 ** 2;
-    const reference = (radius2 + .055 ** 2) ** 1.5;
-    linkage = p.turns * p.strength * area * reference / (radius2 + z*z) ** 1.5;
+    linkage = coilLinkage(p.turns, p.strength, z);
     derivative = -3 * linkage * z / (radius2 + z*z) * (-.075 * sin * omega);
   } else if(mode === 'boundary'){
     const fraction = overlap(phase);

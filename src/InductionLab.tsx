@@ -101,6 +101,7 @@ export default function InductionLab(){
     <LabNav page="flux"/>
     <main className="balance-main">
       <a className="induction-back" href="#tu-thong"><ArrowLeft size={15}/>Về các mô hình từ thông</a>
+      <a className="induction-back induction-lesson-link" href="#cam-ung-dien-tu">Bài 07 · Cảm ứng điện từ →</a>
       <div className="balance-heading">
         <div><h1>Thắp sáng bóng đèn<span>.</span></h1><p>Tạo dòng điện cảm ứng bằng cách làm thay đổi từ thông qua cuộn dây.</p></div>
       </div>

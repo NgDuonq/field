@@ -86,7 +86,7 @@ export default function FluxLab(){
     <main className="balance-main">
       <div className="balance-heading">
         <div><h1>Từ thông<span>.</span></h1><p>Quan sát phần từ trường xuyên qua khung dây và đo từ thông theo từng cách bố trí.</p></div>
-        <a className="flux-induction-link" href="#tu-thong-den"><Lightbulb size={17}/>Thắp sáng bóng đèn</a>
+        <div className="flux-next-links"><a className="flux-induction-link" href="#tu-thong-den"><Lightbulb size={17}/>Thắp sáng bóng đèn</a><a className="flux-induction-link" href="#cam-ung-dien-tu">Bài 07 · Cảm ứng điện từ →</a></div>
       </div>
       <div className="balance-tabs flux-tabs" role="group" aria-label="Chọn mô hình từ thông">
         {modes.map(key=>{

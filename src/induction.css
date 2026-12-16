@@ -13,3 +13,4 @@
 .induction-linkage strong {color:#a6dafa}
 .induction-page .balance-theory a {color:#9bdad3}
 @media(max-width:790px){.induction-linkage {grid-column:1/-1}}
+.induction-lesson-link {margin-left:15px}

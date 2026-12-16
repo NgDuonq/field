@@ -16,3 +16,5 @@
 .flux-key .flux-opposite::before {background:#ff9caf}
 .flux-induction-link {display:inline-flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid #7e6345;border-radius:7px;color:#ffe0a7;background:#3b2d22;white-space:nowrap}
 .flux-induction-link:hover {background:#533f2a;color:#ffedc5}
+.flux-next-links {display:flex;flex-wrap:wrap;gap:7px;justify-content:flex-end}
+@media(max-width:480px){.flux-next-links {justify-content:flex-start}}

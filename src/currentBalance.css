@@ -156,3 +156,7 @@
 }
 @media(max-width:540px){.balance-topbar nav{gap:9px}.balance-topbar nav a{font-size:10px}.balance-topbar nav a svg{display:none}}
 @media(max-width:420px){.balance-topbar nav a:first-child{display:none}.balance-topbar .brand{gap:7px}}
+@media(max-width:470px){
+  .balance-topbar nav {flex-wrap:wrap;justify-content:flex-end;align-content:center;gap:2px 9px}
+  .balance-topbar nav a {height:25px}
+}

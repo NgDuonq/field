@@ -1,0 +1,23 @@
+.lesson-page {background:radial-gradient(ellipse at 38% -17%,#263a4c,#0b121a 57%)}
+.lesson-page .balance-heading h1 span {color:#aab8ff}
+.lesson-page .balance-heading .lesson-kicker {display:flex;align-items:center;gap:7px;color:#a8c0ff;margin:0 0 7px}
+.lesson-lamp-link {display:inline-flex;align-items:center;gap:8px;border:1px solid #775c43;background:#372c25;color:#ffda9c;padding:9px 12px;border-radius:7px;white-space:nowrap}
+.lesson-lamp-link:hover {background:#49362a}
+.induction-lesson-viewport {height:clamp(280px,39vw,365px)}
+.lesson-meter {display:flex;align-items:center;gap:14px;margin:9px 0;color:#acbfcb}
+.lesson-meter strong {display:block;color:#abeee8;margin-top:4px}
+.lesson-meter-dial {position:relative;height:49px;width:84px;border:1px solid #456373;border-radius:7px;display:flex;align-items:start;justify-content:space-around;padding-top:5px;overflow:hidden;flex:none;background:#19303e}
+.lesson-meter-dial i {display:block;position:absolute;height:28px;width:2px;left:50%;bottom:4px;background:#ffc37f;transform-origin:50% 100%;border-radius:1px}
+.lesson-note {margin-top:12px;padding:10px 11px;border:1px solid #324855;background:#182b36;color:#c2d4dc;border-radius:7px;line-height:1.5}
+.lesson-note h3 {margin:0 0 7px;color:#e1eff3;font-size:14px;font-weight:600}
+.lesson-note ol {list-style:decimal;padding-left:20px;margin:0}
+.lesson-note li + li {margin-top:5px}
+.lesson-note p {margin:6px 0}
+.lesson-note .balance-actions {margin-top:8px}
+.lesson-readings {margin-top:10px}
+.lesson-page .balance-stage .balance-panel-head {flex-wrap:wrap}
+.lesson-page input[type=range] {accent-color:#91d9d1}
+.lesson-recap {margin-top:14px}
+.lesson-recap small {color:#b5c6cf}
+.lesson-recap a {color:#a9e1d9}
+@media(max-width:790px){.lesson-wide {grid-column:1/-1}}

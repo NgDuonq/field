@@ -12,6 +12,8 @@ Live site: [Fieldlab](https://ngduonq.github.io/field/). Pushes to `main` automa
 
 [Thắp sáng bóng đèn](https://ngduonq.github.io/field/#tu-thong-den) connects changing flux to Faraday induction through a moving magnet, a translating loop, and an AC generator. Compare open and closed circuits and read induced emf, current and lamp power.
 
+[Bài 07 – Cảm ứng điện từ](https://ngduonq.github.io/field/#cam-ung-dien-tu) includes a galvanometer for Lenz’s law, a time-dependent Faraday experiment, and a side-by-side eddy-current damping demonstration.
+
 ## Run locally
 
 Requires Node.js 22.12+ (or a supported newer LTS) and npm.
