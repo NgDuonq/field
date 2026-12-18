@@ -2,7 +2,7 @@ import {useEffect, useMemo, useRef} from 'react';
 import {Canvas, useFrame, useThree, type ThreeEvent} from '@react-three/fiber';
 import {Html, Line, OrbitControls, RoundedBox} from '@react-three/drei';
 import {eddyDrag, eddySamples, farGap, nearGap, sampleMagnetDrag, type MagnetSample, type Pendulum} from './inductionLessonPhysics';
-import {Vector3, type Mesh} from 'three';
+import {CanvasTexture, Vector3, type Mesh} from 'three';
 import type {OrbitControls as OrbitController} from 'three-stdlib';
 import type {Vec} from './physics';
 
@@ -12,7 +12,7 @@ function Fit({kind}: {kind:'lenz'|'eddy'|'faraday'}){
   const {camera,size,invalidate}=useThree();
   useEffect(()=>{
     if(!size.width||!size.height) return;
-    camera.zoom=Math.min(size.width/(kind==='eddy'?10.3:7.3),size.height/5.3);
+    camera.zoom=Math.min(size.width/(kind==='eddy'?10.3:7.3),size.height/(kind==='lenz'?6.2:5.3));
     camera.updateProjectionMatrix();
     invalidate();
   },[camera,invalidate,kind,size.height,size.width]);
@@ -84,6 +84,27 @@ type LenzProps = {
   onMove:(gap:number,velocity:number)=>void;
   onGrab:(held:boolean)=>void;
 };
+
+function MagnetPole({north,y}:{north:boolean;y:number}){
+  const label=useMemo(()=>{
+    const canvas=document.createElement('canvas');
+    canvas.width=canvas.height=64;
+    const context=canvas.getContext('2d')!;
+    context.fillStyle='#fff';
+    context.font='bold 48px sans-serif';
+    context.textAlign='center';
+    context.textBaseline='middle';
+    context.fillText(north?'N':'S',32,34);
+    return new CanvasTexture(canvas);
+  },[north]);
+  useEffect(()=>()=>label.dispose(),[label]);
+  return <>
+    <Block at={[0,y,0]} size={[.43,.42,.52]} color={north?'#b9525a':'#427db3'}/>
+    <sprite position={[0,y,.34]} scale={[.27,.27,1]}>
+      <spriteMaterial map={label} transparent toneMapped={false}/>
+    </sprite>
+  </>;
+}
 
 function DraggableMagnet({gap,north,onMove,onGrab}: Omit<LenzProps,'current'>){
   const y=.65+(gap-nearGap)/(farGap-nearGap)*magnetTravel;
@@ -182,10 +203,8 @@ function DraggableMagnet({gap,north,onMove,onGrab}: Omit<LenzProps,'current'>){
     <mesh position={[0,.42,0]}>
       <boxGeometry args={[.94,.96,.61]}/><meshBasicMaterial visible={false}/>
     </mesh>
-    <Block at={[0,.21,0]} size={[.43,.42,.52]} color={north?'#b9525a':'#427db3'}/>
-    <Block at={[0,.63,0]} size={[.43,.42,.52]} color={north?'#427db3':'#b9525a'}/>
-    <Tag at={[0,.18,.36]}>{north?'N':'S'}</Tag>
-    <Tag at={[0,.64,.36]}>{north?'S':'N'}</Tag>
+    <MagnetPole north={north} y={.21}/>
+    <MagnetPole north={!north} y={.63}/>
   </group>;
 }
 

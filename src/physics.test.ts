@@ -136,14 +136,31 @@ test('induction: stationary flux, fully immersed loop, and alternating generator
  assert.equal(negative.power,positive.power);
 });
 
-test('lesson 07: swapping a pole or reversing motion flips Lenz current', () => {
- const approach=lenzReading(.13,-.08,true,true);
- assert.ok(approach.current>0);
- assert.equal(lenzReading(.13,.08,true,true).current,-approach.current);
- assert.equal(lenzReading(.13,-.08,false,true).current,-approach.current);
- const open=lenzReading(.13,-.08,true,false);
- assert.equal(open.current,0);
- assert.equal(open.emf,approach.emf);
+test('lesson 07: signed flux and induced field for each Lenz case', () => {
+ const cases = [
+  {north:true, velocity:-.08, external:-1, induced:1},
+  {north:true, velocity:.08, external:-1, induced:-1},
+  {north:false, velocity:-.08, external:1, induced:-1},
+  {north:false, velocity:.08, external:1, induced:1},
+ ];
+ for (const {north,velocity,external,induced} of cases) {
+  const closed=lenzReading(.13,velocity,north,true);
+  assert.equal(Math.sign(closed.linkage),external);
+  assert.equal(closed.externalDirection,external);
+  assert.equal(closed.inducedDirection,induced);
+  assert.equal(Math.sign(closed.current),induced);
+  assert.equal(Math.sign(closed.fluxRate),-induced);
+  assert.equal(closed.emf,-closed.fluxRate);
+  const open=lenzReading(.13,velocity,north,false);
+  assert.equal(open.current,0);
+  assert.equal(open.inducedDirection,0);
+  assert.equal(open.emf,closed.emf);
+ }
+ const still=lenzReading(.13,0,true,true);
+ assert.ok(still.linkage<0);
+ assert.equal(still.fluxRate,0);
+ assert.equal(still.emf,0);
+ assert.equal(still.inducedDirection,0);
 });
 
 test('lesson 07: the ramp induces emf only while flux is changing', () => {

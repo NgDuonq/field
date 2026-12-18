@@ -1,6 +1,7 @@
 import {Component, lazy, Suspense, useEffect, useRef, useState, type CSSProperties, type ReactNode} from 'react';
 import {Activity, BookOpen, Hand, Lightbulb, Magnet, Pause, Play, RotateCcw, Zap} from 'lucide-react';
 import {LabNav} from './LabNav';
+import {currentDirection, LenzCases, LenzPrinciple, LiveLenzGuide} from './LenzGuide';
 import {eddySamples, faradayReading, farGap, initialPendulumEnergy, lenzReading, nearGap, releasePendulums, stepPendulums} from './inductionLessonPhysics';
 import './currentBalance.css';
 import './inductionLesson.css';
@@ -40,6 +41,7 @@ function LenzExperiment(){
   const [dragVelocity,setDragVelocity]=useState(0);
   const [dragPeak,setDragPeak]=useState<number|null>(null);
   const [motion,setMotion]=useState<{gap:number;target:number|null}>({gap:farGap,target:null});
+  const stage=useRef<HTMLElement>(null);
   const {target,gap}=motion;
   const velocity=held?dragVelocity:target===null?0:Math.sign(target-gap)*speed/100;
 
@@ -63,9 +65,11 @@ function LenzExperiment(){
     return ()=>cancelAnimationFrame(frame);
   },[target,speed]);
 
-  const {current,emf,linkage}=lenzReading(gap,velocity,north,closed);
-  const direction=current>0?'Ngược chiều kim đồng hồ ↺':current<0?'Cùng chiều kim đồng hồ ↻':'Không có dòng';
-  const fluxTrend=emf>0?'Đang giảm':emf<0?'Đang tăng':'Không đổi';
+  const reading=lenzReading(gap,velocity,north,closed);
+  const {current,emf,linkage,fluxRate}=reading;
+  const direction=currentDirection(reading.inducedDirection);
+  const directionMark=current>0?' ↺':current<0?' ↻':'';
+  const fluxTrend=fluxRate>0?'Đang tăng':fluxRate<0?'Đang giảm':'Không đổi';
   const angle=Math.atan(current/.16)*48;
   function moveMagnet(nextGap:number, nextVelocity:number){
     setMotion(previous=>previous.target===null&&previous.gap===nextGap?previous:{gap:nextGap,target:null});
@@ -80,18 +84,26 @@ function LenzExperiment(){
     setHeld(isHeld);
   }
 
+  function playCase(nextNorth:boolean,approach:boolean){
+    setNorth(nextNorth);
+    setClosed(true);
+    setDragPeak(null);
+    stage.current?.scrollIntoView({behavior:'instant',block:'start'});
+    setMotion(approach?{gap:farGap,target:nearGap}:{gap:nearGap,target:farGap});
+  }
+
   return <div className="balance-layout">
-    <section className="balance-panel balance-stage" aria-label="Thí nghiệm Lenz">
+    <section ref={stage} className="balance-panel balance-stage lenz-stage" aria-label="Thí nghiệm Lenz">
       <div className="balance-panel-head"><h2>Nam châm, cuộn dây và điện kế</h2></div>
       <div className="lesson-meter lesson-live-meter">
         <div className="lesson-meter-dial" role="img" aria-label={`Điện kế ${show(current*1000,'mA')}`}>
           <span>−</span><span>0</span><span>+</span>
           <i style={{transform:`rotate(${angle}deg)`}}/>
         </div>
-        <div><span>Điện kế · nhìn từ phía nam châm</span><strong>{direction}</strong></div>
+        <div><span>Điện kế · nhìn từ phía nam châm</span><strong>{direction}{directionMark}</strong></div>
         <div className="lesson-meter-current">
           <strong>{show(current*1000,'mA')}</strong>
-          <small>Đỉnh lần kéo: {dragPeak===null?'—':show(dragPeak*1000,'mA')}</small>
+          <small>Đỉnh |I| lần kéo: {dragPeak===null?'—':show(dragPeak*1000,'mA')}</small>
         </div>
       </div>
       <p className="lesson-drag-guide"><Hand size={16} aria-hidden="true"/>Kéo trực tiếp nam châm lên hoặc xuống. Thử kéo nhanh, kéo chậm rồi giữ yên để quan sát kim.</p>
@@ -100,7 +112,7 @@ function LenzExperiment(){
       </Stage>
       <p className="lesson-key"><span>Từ trường ngoài</span><span>Từ trường cảm ứng</span><span>Chiều dòng quanh cuộn</span></p>
       <div className="balance-values">
-        <div><span>Từ thông móc vòng</span><strong>{show(linkage*1000,'mWb')}</strong><small>{fluxTrend} theo dấu đã chọn</small></div>
+        <div><span>Từ thông móc vòng</span><strong>{show(linkage*1000,'mWb')}</strong><small>{fluxTrend} · d(NΦ₁)/dt = {show(fluxRate*1000,'mWb/s')}</small></div>
         <div><span>Suất điện động ℰ</span><strong>{show(emf,'V')}</strong></div>
         <div><span>Dòng I</span><strong>{show(current*1000,'mA')}</strong><small>{closed?'Mạch kín':'Mạch hở'}</small></div>
       </div>
@@ -117,15 +129,11 @@ function LenzExperiment(){
         <button disabled={held} onClick={()=>{setNorth(!north);setMotion(previous=>({...previous,target:null}));}}>Đổi cực đang hướng vào cuộn · {north?'N':'S'}</button>
         <button disabled={held} onClick={()=>setClosed(!closed)}>{closed?'Mở mạch':'Đóng mạch'}</button>
       </div>
-      <div className="lesson-note lesson-wide">
-        <h3>Xác định chiều dòng</h3>
-        <ol>
-          <li>Chọn pháp tuyến hướng từ cuộn dây về phía nam châm.</li>
-          <li>Xét từ thông có dấu. Khi từ thông tăng, B cảm ứng ngược pháp tuyến. Khi từ thông giảm, B cảm ứng cùng pháp tuyến.</li>
-          <li>Chỉ ngón cái tay phải theo B cảm ứng. Các ngón khum chỉ chiều dòng cảm ứng.</li>
-        </ol>
-      </div>
+      <p className="lenz-gap lesson-wide"><span>Khoảng cách {show(gap*100,'cm')}</span><span>Tốc độ {show(Math.abs(velocity)*100,'cm/s')}</span></p>
+      <LiveLenzGuide reading={reading} north={north} velocity={velocity}/>
     </aside>
+    <LenzCases onPlay={playCase} disabled={held}/>
+    <LenzPrinciple/>
   </div>;
 }
 

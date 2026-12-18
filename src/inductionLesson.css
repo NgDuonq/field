@@ -40,3 +40,26 @@
 .lesson-meter-current strong {margin-top:0}
 .lesson-meter-current small {display:block;margin-top:3px;font-size:10px;color:#bdcbd5;white-space:normal}
 .lesson-live-meter .lesson-meter-current {flex:0 0 90px}
+.lenz-stage {scroll-margin-top:12px}
+.lenz-gap {display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:12px;color:#adc5cf;font-size:12px;font-variant-numeric:tabular-nums}
+.lenz-live-guide strong {color:#ccfff5}
+.lenz-rotation-line {display:flex;align-items:center;gap:9px;border-top:1px solid #34515d;margin-top:10px;padding-top:10px}
+.lenz-rotation-line strong,.lenz-rotation-line small {display:block}
+.lenz-rotation {position:relative;flex:0 0 44px;height:44px;color:#aef6e9;line-height:1}
+.lenz-rotation span:first-child {font-size:40px;position:absolute;inset:0;text-align:center}
+.lenz-rotation span:last-child {font-size:13px;position:absolute;inset:0;display:grid;place-items:center}
+.lenz-cases .balance-instruction {margin:0 0 10px}
+.lenz-case-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.lenz-case-grid button {text-align:left;padding:9px;border:1px solid #3b5564;border-radius:7px;background:#192d39;color:#c5dae4}
+.lenz-case-grid button:hover {border-color:#79cfc4;background:#213b45}
+.lenz-case-grid button span {display:flex;gap:7px;align-items:center}
+.lenz-case-grid button span svg {margin-left:auto;color:#a9dfd5}
+.lenz-case-grid button span i {border-radius:4px;padding:2px 5px;background:#2e5576;color:#cde7ff;font-weight:700;font-style:normal}
+.lenz-case-grid button span i[data-north=true] {background:#77404a;color:#ffd8de}
+.lenz-case-grid button strong,.lenz-case-grid button small {display:block;margin-top:6px}
+.lenz-case-grid button strong {color:#e4f6f1}
+.lenz-case-grid button small {color:#aec1ca}
+.lenz-try {display:flex;gap:7px;align-items:flex-start}
+.lenz-try svg {margin-top:4px;color:#aedfd6;flex:none}
+.lenz-principle a {color:#a9e1d9}
+@media(max-width:370px){.lenz-case-grid {grid-template-columns:1fr}}

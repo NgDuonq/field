@@ -19,12 +19,16 @@ export function coilLinkage(turns: number, strength: number, gap: number) {
 }
 
 export function lenzReading(gap: number, velocity: number, north: boolean, closed: boolean) {
-  // The positive normal points from the coil toward the magnet. A descending N pole gives negative flux.
-  const linkage = (north ? -1 : 1) * coilLinkage(160, .22, gap);
-  const emf = velocity === 0 ? 0 : 3 * linkage * gap * velocity / (.08 ** 2 + gap ** 2);
+  // The positive normal points from the coil toward the magnet. A facing N pole gives negative flux.
+  const externalDirection = north ? -1 : 1;
+  const linkage = externalDirection * coilLinkage(160, .22, gap);
+  const fluxRate = velocity === 0 ? 0 : -3 * linkage * gap * velocity / (.08 ** 2 + gap ** 2);
+  const emf = fluxRate === 0 ? 0 : -fluxRate;
   const current = closed ? emf / 12 : 0;
-  return {linkage, emf, current};
+  return {linkage, emf, current, fluxRate, externalDirection, inducedDirection: Math.sign(current)};
 }
+
+export type LenzReading = ReturnType<typeof lenzReading>;
 
 export function faradayReading(initial: number, final: number, duration: number, area: number,
   turns: number, resistance: number, closed: boolean, time: number) {
